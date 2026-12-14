@@ -1,0 +1,21 @@
+# Build output
+/target/
+
+# Rust tooling
+**/*.rs.bk
+*.pdb
+/mutants.out*/
+*.profraw
+*.profdata
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
