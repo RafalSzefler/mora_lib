@@ -1,0 +1,17 @@
+[package]
+name = "mora_lib"
+version = "0.0.1"
+edition = { workspace = true }
+authors = { workspace = true }
+rust-version = { workspace = true }
+license-file = { workspace = true }
+repository = { workspace = true }
+readme = { workspace = true }
+
+[dependencies]
+thiserror = { workspace = true }
+mora_lib_macros = { version = "0.0", path = "../mora_lib_macros" }
+
+[features]
+default = []
+std = []

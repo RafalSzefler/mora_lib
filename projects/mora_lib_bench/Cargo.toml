@@ -1,0 +1,26 @@
+[package]
+name = "mora_lib_bench"
+version = "0.0.1"
+publish = false
+edition = { workspace = true }
+authors = { workspace = true }
+rust-version = { workspace = true }
+license-file = { workspace = true }
+repository = { workspace = true }
+readme = { workspace = true }
+
+[lib]
+# Otherwise the default harness rejects Criterion's command line options.
+bench = false
+
+[dev-dependencies]
+criterion = { workspace = true }
+mora_lib = { path = "../mora_lib", features = ["std"] }
+
+[[bench]]
+name = "arrays"
+harness = false
+
+[[bench]]
+name = "hashmap"
+harness = false

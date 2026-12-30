@@ -1,0 +1,17 @@
+[package]
+name = "mora_lib_tests"
+version = "0.0.1"
+publish = false
+edition = { workspace = true }
+authors = { workspace = true }
+rust-version = { workspace = true }
+license-file = { workspace = true }
+repository = { workspace = true }
+readme = { workspace = true }
+
+[dev-dependencies]
+mora_lib = { path = "../mora_lib" }
+
+[features]
+default = []
+std = ["mora_lib/std"]
