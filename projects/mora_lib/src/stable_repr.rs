@@ -1,11 +1,10 @@
 use core::{
-    cell::{RefCell, UnsafeCell},
+    cell::UnsafeCell,
     marker::PhantomData,
     mem::{ManuallyDrop, MaybeUninit},
     ptr::NonNull,
     sync::atomic::{
-        AtomicBool, AtomicI8, AtomicI16, AtomicI32, AtomicI64, AtomicIsize, AtomicPtr, AtomicU8, AtomicU16, AtomicU32,
-        AtomicU64, AtomicUsize,
+        AtomicBool, AtomicI8, AtomicI16, AtomicI32, AtomicIsize, AtomicPtr, AtomicU8, AtomicU16, AtomicU32, AtomicUsize,
     },
 };
 
@@ -55,6 +54,16 @@ macro_rules! impl_generic {
     };
 }
 
+macro_rules! impl_generic_with_check {
+    ( $( $t: ty ),+ $(,)? ) => {
+        $(
+            unsafe impl<T: StableRepr> StableRepr for $t {
+                const CHECK: () = T::CHECK;
+            }
+        )+
+    };
+}
+
 impl_primitive!(
     i8,
     u8,
@@ -76,31 +85,28 @@ impl_primitive!(
     AtomicI8,
     AtomicI16,
     AtomicI32,
-    AtomicI64,
     AtomicU8,
     AtomicU16,
     AtomicU32,
-    AtomicU64,
     AtomicIsize,
     AtomicUsize,
     !
 );
 
-impl_generic!(
-    AtomicPtr<T>,
-    *const T,
-    *mut T,
-    &T,
-    &mut T,
-    NonNull<T>,
-    ManuallyDrop<T>,
-    MaybeUninit<T>,
-    UnsafeCell<T>,
-    RefCell<T>
-);
+cfg_select! {
+    target_has_atomic = "64" => {
+        use core::sync::atomic::{AtomicI64, AtomicU64};
+        impl_primitive!(AtomicI64, AtomicU64);
+    },
+    _ => {}
+}
+
+impl_generic!(AtomicPtr<T>, *const T, *mut T, &T, &mut T, NonNull<T>,);
+
+impl_generic_with_check!(ManuallyDrop<T>, MaybeUninit<T>, UnsafeCell<T>);
 
 unsafe impl<T: StableRepr, const N: usize> StableRepr for [T; N] {
-    const CHECK: () = ();
+    const CHECK: () = T::CHECK;
 }
 
 unsafe impl<T> StableRepr for PhantomData<T> {

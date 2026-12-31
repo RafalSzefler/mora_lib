@@ -122,12 +122,6 @@ impl AsRef<u32> for Length {
     }
 }
 
-impl AsMut<u32> for Length {
-    fn as_mut(&mut self) -> &mut u32 {
-        &mut self.inner
-    }
-}
-
 impl core::fmt::Display for Length {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         self.inner.fmt(f)
