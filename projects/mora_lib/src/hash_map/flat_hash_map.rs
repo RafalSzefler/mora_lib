@@ -87,7 +87,7 @@ define_map! {
     ///
     /// ```
     /// use std::alloc::Global;
-    /// use mora_lib::{hashers::BuildMixHasher, hashmap::{FlatHashMap, HashMap}};
+    /// use mora_lib::{hashers::BuildMixHasher, hash_map::{FlatHashMap, HashMap}};
     ///
     /// let mut map = FlatHashMap::with_hasher_in(BuildMixHasher::default(), Global);
     /// map.insert(1, "trusted");
@@ -106,7 +106,7 @@ define_map! {
     ///
     /// ```
     /// # #[cfg(feature = "std")] {
-    /// use mora_lib::hashmap::{FlatHashMap, HashMap};
+    /// use mora_lib::hash_map::{FlatHashMap, HashMap};
     ///
     /// let mut map = FlatHashMap::new();
     /// map.insert("one", 1);

@@ -3,7 +3,7 @@
 use std::{collections::HashMap as StdHashMap, rc::Rc};
 
 use mora_lib::{
-    hashmap::{FlatHashMap, HashMap},
+    hash_map::{FlatHashMap, HashMap},
     primitives::{KVP, Length},
 };
 

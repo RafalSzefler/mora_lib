@@ -15,7 +15,8 @@ pub mod macros {
 }
 
 pub mod arrays;
+pub mod hash_map;
 pub mod hashers;
-pub mod hashmap;
+pub mod ordered_map;
 pub mod primitives;
 pub mod stable_repr;

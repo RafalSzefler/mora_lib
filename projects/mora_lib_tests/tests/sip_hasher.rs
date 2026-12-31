@@ -148,7 +148,7 @@ fn debug_does_not_reveal_keys() {
 fn default_keys_differ() {
     use std::collections::HashSet;
 
-    use mora_lib::hashmap::{FlatHashMap, HashMap};
+    use mora_lib::hash_map::{FlatHashMap, HashMap};
 
     let hash = || BuildSipHasher::<1, 3>::default().hash_one(1);
     let mut hashes: HashSet<_> = (0..100).map(|_| hash()).collect();

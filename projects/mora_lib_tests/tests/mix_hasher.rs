@@ -241,7 +241,7 @@ fn default_seeds_differ() {
 #[cfg(feature = "std")]
 #[test]
 fn works_with_hash_maps() {
-    use mora_lib::hashmap::{FlatHashMap, HashMap};
+    use mora_lib::hash_map::{FlatHashMap, HashMap};
 
     let mut map = FlatHashMap::<_, _, BuildMixHasher>::default();
     for value in 0..1000 {

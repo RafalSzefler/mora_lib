@@ -14,8 +14,8 @@ use std::{
 
 use mora_lib::{
     arrays::AllocationError,
+    hash_map::{FlatHashMap, HashMap},
     hashers::BuildMixHasher,
-    hashmap::{FlatHashMap, HashMap},
     hidden::is_stable_repr,
     primitives::{KVP, Length},
 };

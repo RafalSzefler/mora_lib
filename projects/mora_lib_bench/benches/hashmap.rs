@@ -20,8 +20,8 @@ use criterion::{
     measurement::WallTime,
 };
 use mora_lib::{
+    hash_map::{FlatHashMap, HashMap},
     hashers::{BuildMixHasher, BuildSipHasher},
-    hashmap::{FlatHashMap, HashMap},
     primitives::Length,
 };
 

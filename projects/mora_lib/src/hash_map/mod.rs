@@ -13,8 +13,8 @@ pub use traits::*;
 mod group;
 mod raw_table;
 
-mod flat_hashmap;
-pub use flat_hashmap::*;
+mod flat_hash_map;
+pub use flat_hash_map::*;
 
 #[cfg(feature = "std")]
 mod std_hashmap;

@@ -20,7 +20,7 @@ use super::InsertError;
 /// # Examples
 ///
 /// ```
-/// use mora_lib::hashmap::HashMap;
+/// use mora_lib::hash_map::HashMap;
 ///
 /// fn count<'a>(map: &mut impl HashMap<Key = &'a str, Value = u32>, words: &[&'a str]) {
 ///     for word in words {
