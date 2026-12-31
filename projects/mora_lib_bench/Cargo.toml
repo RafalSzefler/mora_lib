@@ -24,3 +24,7 @@ harness = false
 [[bench]]
 name = "hashmap"
 harness = false
+
+[[bench]]
+name = "btree_map"
+harness = false
