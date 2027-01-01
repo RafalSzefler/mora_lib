@@ -82,8 +82,6 @@ jobs:
         toolchain: ${{ env.rust_version }}
     - name: Test
       uses: houseabsolute/actions-rust-cross@v1
-      env:
-        RUSTFLAGS: -C target-cpu=native
       with:
         command: test
         target: ${{ matrix.platform.target }}
