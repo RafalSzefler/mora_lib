@@ -1,3 +1,5 @@
+//! The [`Length`] type, used for lengths and capacities of collections.
+
 use mora_lib_macros::stable_repr;
 use thiserror::Error;
 
@@ -6,6 +8,7 @@ use thiserror::Error;
 #[stable_repr(root=crate, repr=u8)]
 #[must_use]
 pub enum LengthError {
+    /// The value is greater than [`Length::MAX`].
     #[error("The value is greater than {max}.", max = Length::MAX)]
     OutOfRange = 0,
 }

@@ -1,3 +1,5 @@
+//! The [`StableResult`] type: the counterpart of [`Result`].
+
 use core::{
     fmt::{Debug, Display},
     mem::ManuallyDrop,
@@ -45,6 +47,7 @@ where
     TOk: StableRepr,
     TErr: StableRepr,
 {
+    /// Returns `true` if the value is `Ok`.
     #[inline]
     pub const fn is_ok(&self) -> bool {
         match self {
@@ -53,11 +56,13 @@ where
         }
     }
 
+    /// Returns `true` if the value is `Err`.
     #[inline]
     pub const fn is_err(&self) -> bool {
         !self.is_ok()
     }
 
+    /// Converts into an option with the `Ok` value. The error, if any, is dropped.
     #[inline]
     pub fn ok(self) -> StableOption<TOk> {
         match self {
@@ -66,6 +71,8 @@ where
         }
     }
 
+    /// Converts into an option with the `Err` value. The success value, if any, is
+    /// dropped.
     #[inline]
     pub fn err(self) -> StableOption<TErr> {
         match self {
@@ -204,6 +211,7 @@ where
         }
     }
 
+    /// Creates a [`StableResult`] from the standard [`Result`].
     #[inline]
     pub const fn from_result(result: Result<TOk, TErr>) -> Self {
         // Has to be wrapped before reading: moving the original afterwards would
@@ -217,6 +225,8 @@ where
         }
     }
 
+    /// Returns a reference to the contained value, either `Ok` or `Err`, without
+    /// consuming the result.
     #[inline]
     pub const fn as_ref(&self) -> StableResult<&TOk, &TErr> {
         match *self {
@@ -225,6 +235,8 @@ where
         }
     }
 
+    /// Returns a mutable reference to the contained value, either `Ok` or `Err`,
+    /// without consuming the result.
     #[inline]
     pub const fn as_mut(&mut self) -> StableResult<&mut TOk, &mut TErr> {
         match *self {

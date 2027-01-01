@@ -1,3 +1,5 @@
+//! Errors returned by hash maps.
+
 use mora_lib_macros::stable_repr;
 use thiserror::Error;
 

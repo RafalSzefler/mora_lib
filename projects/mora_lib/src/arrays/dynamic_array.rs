@@ -1,3 +1,5 @@
+//! The [`DynamicArray`] type: an array that grows when needed.
+
 use core::{
     alloc::Allocator,
     ptr::{self, NonNull},
@@ -149,6 +151,8 @@ impl<TItem, TAllocator: Allocator> DynamicArray<TItem, TAllocator> {
         self.grow(additional)
     }
 
+    /// Reallocates, so that there is room for at least `additional` more elements.
+    /// Has to be called only if there is not enough of it.
     #[cold]
     #[inline(never)]
     fn grow(&mut self, additional: Length) -> Result<(), AllocationError> {

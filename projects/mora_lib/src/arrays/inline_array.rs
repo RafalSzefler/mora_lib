@@ -1,3 +1,5 @@
+//! The [`InlineArray`] type: an array that allocates only when it gets long.
+
 use core::{
     alloc::Allocator,
     mem::{ManuallyDrop, MaybeUninit},
@@ -193,6 +195,8 @@ impl<TItem, const N: usize, TAllocator: Allocator> InlineArray<TItem, N, TAlloca
         self.grow(additional)
     }
 
+    /// Moves elements to a bigger buffer, with room for at least `additional` more of
+    /// them. Has to be called only if there is not enough of it.
     #[cold]
     #[inline(never)]
     fn grow(&mut self, additional: Length) -> Result<(), AllocationError> {
@@ -210,6 +214,7 @@ impl<TItem, const N: usize, TAllocator: Allocator> InlineArray<TItem, N, TAlloca
         Ok(())
     }
 
+    /// Returns a pointer to the first element, no matter where it is stored.
     #[inline(always)]
     const fn as_ptr(&self) -> *const TItem {
         if self.is_inlined() {
@@ -219,6 +224,7 @@ impl<TItem, const N: usize, TAllocator: Allocator> InlineArray<TItem, N, TAlloca
         }
     }
 
+    /// Returns a mutable pointer to the first element, no matter where it is stored.
     #[inline(always)]
     const fn as_mut_ptr(&mut self) -> *mut TItem {
         if self.is_inlined() {

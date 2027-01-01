@@ -1,3 +1,5 @@
+//! The [`HashMap`] trait: the common functionality of hash maps.
+
 use core::{borrow::Borrow, hash::Hash};
 
 use crate::primitives::{KVP, Length};
@@ -181,6 +183,7 @@ pub trait HashMap {
     }
 }
 
+/// Panics because there is no room for another entry.
 #[cold]
 #[inline(never)]
 fn insert_failed() -> ! {

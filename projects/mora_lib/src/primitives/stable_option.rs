@@ -1,3 +1,5 @@
+//! The [`StableOption`] type: the counterpart of [`Option`].
+
 use core::{fmt::Display, mem::ManuallyDrop, ptr};
 
 use mora_lib_macros::stable_repr;
@@ -40,6 +42,7 @@ impl<TValue> StableOption<TValue>
 where
     TValue: StableRepr,
 {
+    /// Returns `true` if the value is `Some`.
     #[inline]
     pub const fn is_some(&self) -> bool {
         match self {
@@ -48,6 +51,7 @@ where
         }
     }
 
+    /// Returns `true` if the value is `None`.
     #[inline]
     pub const fn is_none(&self) -> bool {
         !self.is_some()
@@ -117,6 +121,7 @@ where
         }
     }
 
+    /// Creates a [`StableOption`] from the standard [`Option`].
     #[inline]
     #[allow(clippy::single_match_else)]
     pub const fn from_option(option: Option<TValue>) -> Self {
@@ -131,6 +136,8 @@ where
         }
     }
 
+    /// Returns a reference to the contained value, if any, without consuming the
+    /// option.
     #[inline]
     pub const fn as_ref(&self) -> StableOption<&TValue> {
         match *self {
@@ -139,6 +146,8 @@ where
         }
     }
 
+    /// Returns a mutable reference to the contained value, if any, without consuming
+    /// the option.
     #[inline]
     pub const fn as_mut(&mut self) -> StableOption<&mut TValue> {
         match *self {

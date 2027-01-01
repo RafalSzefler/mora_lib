@@ -114,6 +114,7 @@ pub(super) struct RawTable<TItem> {
 }
 
 impl<TItem> RawTable<TItem> {
+    /// Creates an empty table, without allocating.
     #[inline]
     pub(super) const fn new() -> Self {
         Self {
@@ -196,6 +197,7 @@ impl<TItem> RawTable<TItem> {
         unsafe { remaining.drop_items() };
     }
 
+    /// Returns the number of items.
     #[inline(always)]
     pub(super) const fn len(&self) -> Length {
         self.len
@@ -208,6 +210,7 @@ impl<TItem> RawTable<TItem> {
         unsafe { Length::new_unchecked(self.len.into_u32() + self.growth_left) }
     }
 
+    /// Returns the mask that wraps positions around.
     #[inline(always)]
     const fn mask(&self) -> usize {
         self.capacity as usize
@@ -230,6 +233,8 @@ impl<TItem> RawTable<TItem> {
         unsafe { self.ctrl.cast::<TItem>().sub(slot).sub(1) }
     }
 
+    /// Returns the control byte at the given position.
+    ///
     /// # Safety
     ///
     /// `position` must not be greater than the capacity.
@@ -254,6 +259,8 @@ impl<TItem> RawTable<TItem> {
         }
     }
 
+    /// Returns the group that starts at the given position.
+    ///
     /// # Safety
     ///
     /// `position` must not be greater than the capacity.
@@ -276,6 +283,7 @@ impl<TItem> RawTable<TItem> {
         self.growth_left = max_load(self.capacity);
     }
 
+    /// Starts probing for the given hash.
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)]
     const fn probe(&self, hash: u64) -> Probe {
@@ -769,6 +777,7 @@ struct DestroyOnDrop<'a, TItem, TAllocator: Allocator> {
 }
 
 impl<TItem, TAllocator: Allocator> DestroyOnDrop<'_, TItem, TAllocator> {
+    /// Takes the table out, so that it is not destroyed.
     fn into_table(self) -> RawTable<TItem> {
         let guard = mem::ManuallyDrop::new(self);
         unsafe { ptr::read(&raw const guard.table) }

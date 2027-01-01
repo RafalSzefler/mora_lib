@@ -1,3 +1,5 @@
+//! The [`Array`] trait: the common functionality of arrays.
+
 use crate::primitives::Length;
 
 use super::PushError;
@@ -157,12 +159,14 @@ pub trait Array {
     }
 }
 
+/// Panics because there is no room for another element.
 #[cold]
 #[inline(never)]
 fn push_failed() -> ! {
     panic!("called `Array::push()` on an array without room for another element.");
 }
 
+/// Panics because there are no elements.
 #[cold]
 #[inline(never)]
 fn pop_failed() -> ! {

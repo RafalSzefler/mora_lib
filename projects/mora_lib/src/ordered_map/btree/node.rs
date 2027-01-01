@@ -47,6 +47,8 @@ pub(super) struct InternalNode<TKey, TValue, const TNodeSize: usize> {
 }
 
 impl<TKey, TValue, const TNodeSize: usize> InternalNode<TKey, TValue, TNodeSize> {
+    /// The offset of the array of children, in bytes. Verifies the layout that
+    /// [`NodePtr`] relies on.
     const CHILDREN_OFFSET: usize = {
         assert!(offset_of!(Self, node) == 0);
         let first = offset_of!(Self, first_child);
@@ -88,11 +90,13 @@ impl<TKey, TValue, const TNodeSize: usize> NodePtr<TKey, TValue, TNodeSize> {
         Self(NonNull::dangling())
     }
 
+    /// Returns `None` if the pointer is null.
     #[inline(always)]
     pub(super) fn from_ptr(node: *const Node<TKey, TValue, TNodeSize>) -> Option<Self> {
         NonNull::new(node.cast_mut()).map(Self)
     }
 
+    /// Returns the underlying pointer.
     #[inline(always)]
     pub(super) const fn as_ptr(self) -> *const Node<TKey, TValue, TNodeSize> {
         self.0.as_ptr()
@@ -129,11 +133,13 @@ impl<TKey, TValue, const TNodeSize: usize> NodePtr<TKey, TValue, TNodeSize> {
         unsafe { allocator.deallocate(self.0.cast(), Self::layout(height)) };
     }
 
+    /// Returns the number of entries.
     #[inline(always)]
     pub(super) unsafe fn len(self) -> usize {
         unsafe { (*self.0.as_ptr()).len as usize }
     }
 
+    /// Sets the number of entries, without touching these.
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)]
     pub(super) unsafe fn set_len(self, len: usize) {
@@ -160,16 +166,19 @@ impl<TKey, TValue, const TNodeSize: usize> NodePtr<TKey, TValue, TNodeSize> {
         }
     }
 
+    /// Returns a pointer to the key, which may be uninitialized.
     #[inline(always)]
     pub(super) unsafe fn key(self, index: usize) -> NonNull<TKey> {
         unsafe { NonNull::new_unchecked((&raw mut (*self.0.as_ptr()).keys).cast::<TKey>().add(index)) }
     }
 
+    /// Returns a pointer to the value, which may be uninitialized.
     #[inline(always)]
     pub(super) unsafe fn value(self, index: usize) -> NonNull<TValue> {
         unsafe { NonNull::new_unchecked((&raw mut (*self.0.as_ptr()).values).cast::<TValue>().add(index)) }
     }
 
+    /// Returns a pointer to the place where the child is stored.
     #[inline(always)]
     unsafe fn child_slot(self, index: usize) -> NonNull<Self> {
         let offset = InternalNode::<TKey, TValue, TNodeSize>::CHILDREN_OFFSET;
@@ -178,6 +187,7 @@ impl<TKey, TValue, const TNodeSize: usize> NodePtr<TKey, TValue, TNodeSize> {
         unsafe { self.0.byte_add(offset).cast::<Self>().add(index) }
     }
 
+    /// Returns the child with the given index.
     #[inline(always)]
     pub(super) unsafe fn child(self, index: usize) -> Self {
         unsafe { self.child_slot(index).read() }

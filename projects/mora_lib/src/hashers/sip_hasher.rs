@@ -1,3 +1,5 @@
+//! `SipHash` with configurable numbers of rounds.
+
 use core::{
     fmt::{Debug, Formatter},
     hash::{BuildHasher, Hasher},
@@ -47,6 +49,7 @@ pub struct SipHasher<const C: usize, const D: usize> {
 }
 
 impl<const C: usize, const D: usize> SipHasher<C, D> {
+    /// A single `SipRound`.
     #[inline(always)]
     const fn round(&mut self) {
         self.v0 = self.v0.wrapping_add(self.v1);
@@ -62,6 +65,7 @@ impl<const C: usize, const D: usize> SipHasher<C, D> {
         self.v2 = self.v2.rotate_left(32);
     }
 
+    /// Hashes a whole block.
     #[inline(always)]
     fn compress(&mut self, block: u64) {
         self.v3 ^= block;

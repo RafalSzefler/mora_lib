@@ -1,3 +1,5 @@
+//! The [`FlatHashMap`] type: a safe map on top of `RawTable`.
+
 use core::{
     alloc::Allocator,
     borrow::Borrow,
@@ -680,6 +682,7 @@ impl<TKey, TValue, THasher: BuildHasher, TAllocator: Allocator> IntoIterator
     }
 }
 
+/// Panics because of an allocation error.
 #[cold]
 #[inline(never)]
 fn allocation_failed(error: AllocationError) -> ! {

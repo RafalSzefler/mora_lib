@@ -134,6 +134,7 @@ unsafe fn existing_layout<TItem>(capacity: Length) -> Layout {
     unsafe { Layout::array::<TItem>(capacity.into_usize()).unwrap_unchecked() }
 }
 
+/// Panics because of an allocation error. Not inlined, since it is rarely needed.
 #[cold]
 #[inline(never)]
 pub(super) fn allocation_failed(error: AllocationError) -> ! {

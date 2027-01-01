@@ -1,3 +1,5 @@
+//! The [`BTreeMap`] type: a safe map on top of `RawTree`.
+
 use core::{
     alloc::Allocator,
     borrow::Borrow,
@@ -735,6 +737,7 @@ impl<TKey, TValue, const TNodeSize: usize, TAllocator: Allocator> IntoIterator
     }
 }
 
+/// Panics because of an allocation error.
 #[cold]
 #[inline(never)]
 fn allocation_failed(error: AllocationError) -> ! {

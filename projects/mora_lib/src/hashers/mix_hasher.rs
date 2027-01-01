@@ -1,9 +1,12 @@
+//! A fast hasher based on folded multiplication.
+
 use core::hash::{BuildHasher, Hasher};
 
 use mora_lib_macros::stable_repr;
 
-/// Odd constants without any structure: digits of the fractional part of pi.
+/// An odd constant without any structure: digits of the fractional part of pi.
 const MULTIPLIER: u64 = 0x243F_6A88_85A3_08D3;
+/// More constants like [`MULTIPLIER`]: the next digits of pi.
 const SECRETS: [u64; 4] = [
     0x1319_8A2E_0370_7345,
     0xA409_3822_299F_31D1,
@@ -23,6 +26,8 @@ const fn mix(a: u64, b: u64) -> u64 {
     (product as u64) ^ ((product >> 64) as u64)
 }
 
+/// Reads 8 bytes at the given offset as a little-endian integer.
+///
 /// # Safety
 ///
 /// `offset + 8` must not be greater than `bytes.len()`.
@@ -31,6 +36,8 @@ unsafe fn read_u64(bytes: &[u8], offset: usize) -> u64 {
     u64::from_le_bytes(unsafe { bytes.as_ptr().add(offset).cast::<[u8; 8]>().read() })
 }
 
+/// Reads 4 bytes at the given offset as a little-endian integer.
+///
 /// # Safety
 ///
 /// `offset + 4` must not be greater than `bytes.len()`.
@@ -53,6 +60,7 @@ pub struct MixHasher {
 }
 
 impl MixHasher {
+    /// Hashes more than [`LONG`] bytes.
     #[inline(never)]
     fn write_long(&mut self, bytes: &[u8]) {
         let mut lanes = SECRETS.map(|secret| self.state ^ secret);
@@ -83,6 +91,7 @@ impl MixHasher {
         self.write_pair(low, high);
     }
 
+    /// Hashes 16 bytes, given as two integers.
     #[inline(always)]
     const fn write_pair(&mut self, low: u64, high: u64) {
         self.state = mix(low ^ self.state, high ^ SECRETS[1]);
@@ -193,6 +202,8 @@ impl BuildHasher for BuildMixHasher {
     }
 }
 
+/// Returns a seed that differs between calls. The first one in each thread is
+/// random.
 #[cfg(feature = "std")]
 #[inline]
 fn next_seed() -> u64 {
@@ -207,6 +218,8 @@ fn next_seed() -> u64 {
         .unwrap_or_default()
 }
 
+/// Returns a seed that differs between calls. It is random only if the system
+/// randomizes addresses.
 #[cfg(not(feature = "std"))]
 #[inline]
 fn next_seed() -> u64 {

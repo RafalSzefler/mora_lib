@@ -1,3 +1,37 @@
+//! The [`StableRepr`] trait, that marks types with a stable layout.
+//!
+//! It is implemented here for primitives, atomics, pointers, references, arrays
+//! and a few wrappers from [`core`]. For other types use the
+//! [`#[stable_repr]`](crate::macros::stable_repr) attribute, which verifies that
+//! all fields are [`StableRepr`] too.
+//!
+//! # Examples
+//!
+//! ```
+//! use mora_lib::{macros::stable_repr, stable_repr::StableRepr};
+//!
+//! #[stable_repr]
+//! struct Point {
+//!     x: u32,
+//!     y: u32,
+//! }
+//!
+//! fn requires_stable_repr<T: StableRepr>(_: &T) {}
+//!
+//! requires_stable_repr(&Point { x: 1, y: 2 });
+//! ```
+//!
+//! Types with an unspecified layout are rejected:
+//!
+//! ```compile_fail
+//! use mora_lib::macros::stable_repr;
+//!
+//! #[stable_repr]
+//! struct Pair {
+//!     inner: (u32, u32),
+//! }
+//! ```
+
 use core::{
     cell::UnsafeCell,
     marker::PhantomData,
@@ -18,6 +52,8 @@ use core::{
 /// This is an inherently unsafe trait. Any type implementing it
 /// has to have one of the representations above set recursively.
 pub unsafe trait StableRepr {
+    /// Fails to compile when evaluated, if the type turns out not to have a stable
+    /// layout. For compound types it checks their fields as well.
     const CHECK: ();
 }
 
@@ -34,6 +70,7 @@ cfg_select! {
     _ => {}
 }
 
+/// Implements [`StableRepr`] for types without generic parameters.
 macro_rules! impl_primitive {
     ( $( $t: ty ),+ $(,)? ) => {
         $(
@@ -44,6 +81,9 @@ macro_rules! impl_primitive {
     };
 }
 
+/// Implements [`StableRepr`] for pointers to `T`. These don't evaluate the check
+/// of `T`, since that would be a cycle for types that contain pointers to
+/// themselves.
 macro_rules! impl_generic {
     ( $( $t: ty ),+ $(,)? ) => {
         $(
@@ -54,6 +94,8 @@ macro_rules! impl_generic {
     };
 }
 
+/// Implements [`StableRepr`] for types that store `T` directly, and so have to
+/// check it too.
 macro_rules! impl_generic_with_check {
     ( $( $t: ty ),+ $(,)? ) => {
         $(

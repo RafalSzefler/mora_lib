@@ -1,3 +1,7 @@
+//! Implementation of the `#[stable_repr]` attribute.
+//!
+//! It is based on [`proc_macro2`], so that it can be tested outside of macros.
+
 use std::collections::HashSet;
 
 use proc_macro2::TokenStream;
@@ -13,6 +17,8 @@ const WELL_KNOWN_TYPES: &[&str] = &[
 /// Integer representations, allowed for enums only.
 const ENUM_INT_REPRS: &[&str] = &["u8", "i8", "u32", "i32", "u64", "i64"];
 
+/// Expands the attribute: adds `#[repr]` to the item, and implements `StableRepr`
+/// for it. `attr` are arguments of the attribute.
 pub fn stable_repr_impl(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let Args { root: prefix, repr } = Args::parse(attr)?;
     let mut input: DeriveInput = syn::parse2(item)?;
@@ -79,6 +85,7 @@ struct Args {
 }
 
 impl Args {
+    /// Parses arguments, and fills missing ones with defaults.
     fn parse(attr: TokenStream) -> syn::Result<Self> {
         let mut root: Option<Path> = None;
         let mut repr: Option<Ident> = None;
@@ -121,6 +128,7 @@ impl Args {
 /// Generates `is_stable_repr` calls for fields, without well known types
 /// and duplicates.
 struct FieldChecks<'a> {
+    /// Path to `mora_lib`.
     prefix: &'a Path,
     /// Types are stored together with `#[cfg]`s they are under. Otherwise
     /// a disabled field could suppress the check of an enabled one.
@@ -154,10 +162,12 @@ impl<'a> FieldChecks<'a> {
     }
 }
 
+/// Returns `true` if it is one of [`ENUM_INT_REPRS`].
 fn is_enum_int_repr(repr: &Ident) -> bool {
     ENUM_INT_REPRS.iter().any(|name| repr == name)
 }
 
+/// Returns `true` if the type doesn't need a check. See [`WELL_KNOWN_TYPES`].
 fn is_well_known(ty: &Type) -> bool {
     match ty {
         // Types passed through `macro_rules!` are wrapped in invisible groups.

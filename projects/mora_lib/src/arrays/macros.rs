@@ -1,3 +1,5 @@
+//! Macros for definitions that are shared by all arrays.
+
 /// Defines an array struct, whose last generic parameter is `TAllocator`. It
 /// defaults to `Global` if the `std` feature is enabled.
 ///

@@ -17,8 +17,10 @@ pub(super) type Bits = u64;
 /// Binary logarithm of the number of bits per position.
 pub(super) const SHIFT: u32 = 3;
 
+/// The highest bit of each byte.
 const HIGHEST_BITS: u64 = 0x8080_8080_8080_8080;
 
+/// Consecutive control bytes, matched all at once.
 #[derive(Clone, Copy)]
 pub(in super::super) struct Group(uint8x8_t);
 
@@ -33,6 +35,8 @@ impl Group {
     /// The number of control bytes in a group.
     pub(in super::super) const WIDTH: usize = 8;
 
+    /// Loads a group that starts at `ctrl`, which doesn't have to be aligned.
+    ///
     /// # Safety
     ///
     /// `ctrl` must be valid for reads of [`Group::WIDTH`] bytes.
@@ -47,17 +51,20 @@ impl Group {
         to_mask(unsafe { vceq_u8(self.0, vdup_n_u8(tag)) })
     }
 
+    /// Slots that are [`EMPTY`].
     #[inline(always)]
     pub(in super::super) fn match_empty(self) -> BitMask {
         self.match_tag(EMPTY)
     }
 
+    /// Slots that are either [`EMPTY`] or [`DELETED`](super::DELETED).
     #[inline(always)]
     pub(in super::super) fn match_empty_or_deleted(self) -> BitMask {
         // As signed integers, these are the only ones below the sentinel.
         to_mask(unsafe { vcgt_s8(vdup_n_s8(SENTINEL as i8), vreinterpret_s8_u8(self.0)) })
     }
 
+    /// Slots that are full.
     #[inline(always)]
     pub(in super::super) fn match_full(self) -> BitMask {
         to_mask(unsafe { vcge_s8(vreinterpret_s8_u8(self.0), vdup_n_s8(0)) })

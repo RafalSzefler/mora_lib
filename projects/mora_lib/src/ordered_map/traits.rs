@@ -1,3 +1,5 @@
+//! The [`OrderedMap`] trait: the common functionality of ordered maps.
+
 use core::{borrow::Borrow, ops::RangeBounds};
 
 use crate::primitives::{KVP, Length};
@@ -232,6 +234,7 @@ pub trait OrderedMap {
     }
 }
 
+/// Panics because there is no room for another entry.
 #[cold]
 #[inline(never)]
 fn insert_failed() -> ! {

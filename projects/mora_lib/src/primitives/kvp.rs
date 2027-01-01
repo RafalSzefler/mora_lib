@@ -1,3 +1,5 @@
+//! The [`KVP`] type: a key-value pair.
+
 use core::{mem::ManuallyDrop, ptr};
 
 use mora_lib_macros::stable_repr;

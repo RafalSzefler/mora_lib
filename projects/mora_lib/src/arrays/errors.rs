@@ -1,3 +1,5 @@
+//! Errors returned by arrays.
+
 use mora_lib_macros::stable_repr;
 use thiserror::Error;
 

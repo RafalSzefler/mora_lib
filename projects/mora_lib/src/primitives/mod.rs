@@ -1,3 +1,11 @@
+//! Basic types with a stable layout, that other modules are built from.
+//!
+//! * [`StableOption`] and [`StableResult`] - counterparts of [`Option`] and
+//!   [`Result`],
+//! * [`KVP`] - a key-value pair, the counterpart of a two-element tuple,
+//! * [`Length`] - the length of a collection,
+//! * [`PowerOfTwo32`] and [`PowerOfTwo64`] - powers of two, or zero.
+
 mod length;
 pub use length::*;
 

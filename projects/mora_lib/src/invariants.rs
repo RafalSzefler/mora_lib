@@ -4,11 +4,13 @@
 //! it won't hurt to double check them.
 #![allow(unused)]
 
+/// Evaluated at compile time, even though it is not used anywhere.
 const _CHECKS: () = const {
     verify_size_and_alignment_of_primitives();
     verify_integers_layout();
 };
 
+/// Checks sizes and alignments of integers, and that the target is supported.
 #[rustfmt::skip]
 const fn verify_size_and_alignment_of_primitives() {
     if cfg!(target_pointer_width = "32") {
@@ -35,6 +37,7 @@ const fn verify_size_and_alignment_of_primitives() {
     assert!(size_of::<usize>() == size_of::<isize>(), "usize and isize are expected to have the same size");
 }
 
+/// Checks that signed integers are stored in two's complement.
 #[rustfmt::skip]
 const fn verify_integers_layout() {
     assert!(eq(&(-1i8).to_le_bytes(), &[0xFF]), "Invalid layout for -1i8");
@@ -56,6 +59,7 @@ const fn verify_integers_layout() {
     assert!(eq(&(-7i128).to_le_bytes(), &[0xF9, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]), "Invalid layout for -7i128");
 }
 
+/// Compares arrays. Unlike `==`, it can be used in constants.
 const fn eq<const SIZE: usize>(a: &[u8; SIZE], b: &[u8; SIZE]) -> bool {
     let mut idx = 0;
     while idx < SIZE {

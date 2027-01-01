@@ -1,3 +1,8 @@
+//! Procedural macros for `mora_lib`.
+//!
+//! These are reexported from `mora_lib::macros`, and there is no need to depend on
+//! this crate directly.
+
 #![deny(warnings)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(docsrs, allow(unused_attributes))]

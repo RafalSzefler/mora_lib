@@ -1,3 +1,4 @@
+//! Integers that are known to be either powers of two or zero.
 #![allow(clippy::manual_is_power_of_two)]
 
 use thiserror::Error;
@@ -170,6 +171,7 @@ impl TryFrom<u32> for PowerOfTwo32 {
     }
 }
 
+/// Returns `true` if `value` is a power of two or zero.
 #[inline(always)]
 const fn is_power_of_two32(value: u32) -> bool {
     value == 0 || (value & (value - 1) == 0)
@@ -326,6 +328,7 @@ impl TryFrom<u64> for PowerOfTwo64 {
     }
 }
 
+/// Returns `true` if `value` is a power of two or zero.
 #[inline(always)]
 const fn is_power_of_two64(value: u64) -> bool {
     value == 0 || (value & (value - 1) == 0)

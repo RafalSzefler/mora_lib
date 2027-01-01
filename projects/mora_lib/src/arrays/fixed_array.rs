@@ -1,3 +1,5 @@
+//! The [`FixedArray`] type: an array that never reallocates.
+
 use core::alloc::Allocator;
 
 use mora_lib_macros::stable_repr;

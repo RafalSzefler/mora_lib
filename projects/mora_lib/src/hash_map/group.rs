@@ -22,6 +22,7 @@ pub(super) const SENTINEL: u8 = 0b1111_1111;
 pub(super) struct BitMask(imp::Bits);
 
 impl BitMask {
+    /// Returns `true` if the set is not empty.
     #[inline(always)]
     pub(super) const fn has_any(&self) -> bool {
         self.0 != 0

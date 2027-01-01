@@ -64,6 +64,7 @@ impl<TKey, TValue, const TNodeSize: usize> Clone for Entry<TKey, TValue, TNodeSi
 impl<TKey, TValue, const TNodeSize: usize> Copy for Entry<TKey, TValue, TNodeSize> {}
 
 impl<TKey, TValue, const TNodeSize: usize> Edge<TKey, TValue, TNodeSize> {
+    /// The only edge of a tree without nodes.
     const DANGLING: Self = Self {
         node: NodePtr::dangling(),
         index: 0,
@@ -180,6 +181,7 @@ impl<TKey, TValue, const TNodeSize: usize> Clone for RawRange<TKey, TValue, TNod
 }
 
 impl<TKey, TValue, const TNodeSize: usize> RawRange<TKey, TValue, TNodeSize> {
+    /// A range without entries, that doesn't need any tree.
     const EMPTY: Self = Self {
         front: Edge::DANGLING,
         back: Edge::DANGLING,
@@ -196,6 +198,8 @@ impl<TKey, TValue, const TNodeSize: usize> RawRange<TKey, TValue, TNodeSize> {
         }
     }
 
+    /// Removes the first entry from the range, and returns it.
+    ///
     /// # Safety
     ///
     /// The tree must not have been modified since the range was created.
@@ -211,6 +215,8 @@ impl<TKey, TValue, const TNodeSize: usize> RawRange<TKey, TValue, TNodeSize> {
         }
     }
 
+    /// Removes the last entry from the range, and returns it.
+    ///
     /// # Safety
     ///
     /// The tree must not have been modified since the range was created.
@@ -266,6 +272,8 @@ impl<TKey, TValue, const TNodeSize: usize, TAllocator: Allocator> SpareNodes<'_,
         Some(first)
     }
 
+    /// Removes the first node, without checking if there is one.
+    ///
     /// # Safety
     ///
     /// There must be a node left.
@@ -309,6 +317,7 @@ impl<TKey, TValue, const TNodeSize: usize> RawTree<TKey, TValue, TNodeSize> {
         TNodeSize / 2
     };
 
+    /// Creates an empty tree, without allocating.
     #[inline]
     pub(super) const fn new() -> Self {
         // Not only to insert, but even to create a map, the size has to be valid.
@@ -320,11 +329,13 @@ impl<TKey, TValue, const TNodeSize: usize> RawTree<TKey, TValue, TNodeSize> {
         }
     }
 
+    /// Returns the number of entries.
     #[inline(always)]
     pub(super) const fn len(&self) -> Length {
         self.len
     }
 
+    /// Returns the root, if there is one.
     #[inline(always)]
     fn root(&self) -> Option<NodePtr<TKey, TValue, TNodeSize>> {
         NodePtr::from_ptr(self.root)
@@ -351,11 +362,13 @@ impl<TKey, TValue, const TNodeSize: usize> RawTree<TKey, TValue, TNodeSize> {
         }
     }
 
+    /// Returns the entry with the least key.
     #[inline]
     pub(super) fn first(&self) -> Option<Entry<TKey, TValue, TNodeSize>> {
         unsafe { Edge::first(self.root()?, self.height).next_entry() }
     }
 
+    /// Returns the entry with the greatest key.
     #[inline]
     pub(super) fn last(&self) -> Option<Entry<TKey, TValue, TNodeSize>> {
         unsafe { Edge::last(self.root()?, self.height).previous_entry() }
